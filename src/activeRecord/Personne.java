@@ -108,4 +108,106 @@ public class Personne {
         }
         return personnes;
     }
+
+    public static void createTable() throws SQLException {
+        Connection connexion = DBConnection.getInstance().getConnection();
+
+        String sql = """
+            CREATE TABLE Personne (
+                id INTEGER AUTO_INCREMENT,
+                nom VARCHAR(40) NOT NULL,
+                prenom VARCHAR(40) NOT NULL,
+                PRIMARY KEY (id)
+            )
+            """;
+
+        try (Statement stmt = connexion.createStatement()) {
+            stmt.executeUpdate(sql);
+        }
+    }
+
+    public static void deleteTable() throws SQLException {
+        Connection connexion = DBConnection.getInstance().getConnection();
+
+        String sql = "DROP TABLE IF EXISTS Personne";
+
+        try (Statement stmt = connexion.createStatement()) {
+            stmt.executeUpdate(sql);
+        }
+    }
+
+    public void delete() throws SQLException {
+
+        if (this.id == -1) {
+            return;
+        }
+
+        Connection connexion = DBConnection.getInstance().getConnection();
+
+        String sql = "DELETE FROM Personne WHERE id = ?";
+
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+            stmt.setInt(1, this.id);
+            stmt.executeUpdate();
+        }
+
+        this.id = -1;
+    }
+
+
+    public void save() throws SQLException {
+        if (this.id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    private void saveNew() throws SQLException {
+
+        Connection connexion = DBConnection.getInstance().getConnection();
+
+        String sql = "INSERT INTO Personne (nom, prenom) VALUES (?, ?)";
+
+        try (PreparedStatement stmt = connexion.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, this.nom);
+            stmt.setString(2, this.prenom);
+
+            stmt.executeUpdate();
+
+            try (ResultSet rs = stmt.getGeneratedKeys()) {
+                if (rs.next()) {
+                    this.id = rs.getInt(1);
+                } else {
+                    throw new SQLException("ID généré introuvable");
+                }
+            }
+        }
+    }
+
+    private void update() throws SQLException {
+
+        Connection connexion = DBConnection.getInstance().getConnection();
+
+        String sql = "UPDATE Personne SET nom = ?, prenom = ? WHERE id = ?";
+
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+
+            stmt.setString(1, this.nom);
+            stmt.setString(2, this.prenom);
+            stmt.setInt(3, this.id);
+
+            stmt.executeUpdate();
+        }
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
 }
