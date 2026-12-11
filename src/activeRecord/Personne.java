@@ -35,9 +35,9 @@ public class Personne {
         return prenom;
     }
 
-    public static List<Personne> findAll() throws SQLException {
+    public static ArrayList<Personne> findAll() throws SQLException {
 
-        List<Personne> personnes = new ArrayList<>();
+        ArrayList<Personne> personnes = new ArrayList<>();
 
         Connection connexion = DBConnection.getInstance().getConnection();
 
@@ -83,9 +83,9 @@ public class Personne {
         return null;
     }
 
-    public static List<Personne> findByName(String nom) throws SQLException {
+    public static ArrayList<Personne> findByName(String nom) throws SQLException {
 
-        List<Personne> personnes = new ArrayList<>();
+        ArrayList<Personne> personnes = new ArrayList<>();
 
         Connection connexion = DBConnection.getInstance().getConnection();
 
@@ -209,5 +209,10 @@ public class Personne {
 
     public void setPrenom(String prenom) {
         this.prenom = prenom;
+    }
+
+    @Override
+    public String toString() {
+        return "id=" + id + "| nom=" + nom + " | prenom=" + prenom;
     }
 }
